@@ -14,7 +14,15 @@
     <RepositoryUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</RepositoryUrl>
     <PackageTags>matrixconnect matrixsaude tm laboratorial protocolo matrix</PackageTags>
     <NeutralLanguage>pt-BR</NeutralLanguage>
-    <PackageReleaseNotes>2.0.0: alvos net472 e net10.0; leitura do .ENV sempre em Windows-1252 e gravação do .RCB em ISO-8859-1, explícitas em qualquer runtime; RetornoMatrixConnect.Excecao guarda a exceção original; SalvarArquivoRCB monta o caminho com Path.Combine (diretório vazio passa a gravar no diretório corrente, não na raiz da unidade); ícone e README embutidos no pacote. Defeitos conhecidos: issues #9 a #14.</PackageReleaseNotes>
+    <PackageReleaseNotes>2.0.0
+- Alvos net472 e net10.0.
+- Leitura do .ENV sempre em Windows-1252 e gravação do .RCB em ISO-8859-1, explícitas em qualquer runtime.
+- RetornoMatrixConnect.Excecao guarda a exceção original.
+- SalvarArquivoRCB monta o caminho com Path.Combine: diretório vazio passa a gravar no diretório corrente, não na raiz da unidade.
+- Ícone e README embutidos no pacote.
+
+Defeitos conhecidos: issues #9 a #14.
+Detalhes: https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/releases</PackageReleaseNotes>
     <AssemblyVersion>2.0.0.0</AssemblyVersion>
     <FileVersion>2.0.0.0</FileVersion>
     <IncludeSymbols>true</IncludeSymbols>
