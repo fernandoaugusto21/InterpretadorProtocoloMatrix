@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using InterpretadorProtocoloMatrix.Envio;
+using InterpretadorProtocoloMatrix.Interfaces;
 using Xunit;
 using static InterpretadorProtocoloMatrix.Tests.Linhas;
 using PacienteEnvio = InterpretadorProtocoloMatrix.Envio.Paciente;
@@ -111,15 +112,27 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal(250, atributo.Linha.Length);
         }
 
-        // Comportamento atual: campos não atribuídos ficam nulos e somem da linha, que sai mais curta. Ver #14.
-        [Fact]
-        public void Atributo_sem_campos_comportamento_atual_linha_curta()
+        public static TheoryData<IMatrixEnvio> LinhasSemCampos() => new TheoryData<IMatrixEnvio>
         {
-            var atributo = new Atributo();
+            new PacienteEnvio(),
+            new Atributo(),
+            new DadosExtendidos(),
+            new ResultadoAnterior(),
+            new AtributosAmostraAnterior()
+        };
 
-            atributo.FormatarLinha();
+        // Campo não atribuído entra como brancos; a linha não encurta.
+        [Theory]
+        [MemberData(nameof(LinhasSemCampos))]
+        public void Linha_sem_campos_tem_250_caracteres(IMatrixEnvio linha)
+        {
+            var retorno = linha.FormatarLinha();
 
-            Assert.Equal(2 + 12 + 128 + 2, atributo.Linha.Length);
+            Assert.True(retorno.bitSucesso, retorno.Mensagem);
+            string texto = ((IMatrix)linha).Linha;
+            Assert.Equal(250, texto.Length);
+            Assert.Equal(((int)((IMatrix)linha).Tipo).ToString(), texto.Substring(0, 2));
+            Assert.Equal(Brancos(246), texto.Substring(2, 246));
         }
 
         [Fact]
@@ -135,10 +148,8 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal(250, dados.Linha.Length);
         }
 
-        // Comportamento atual: Reservado15 tem 12 posições, não 6 (o campo seguinte é documentado no índice 21),
-        // e a linha não é completada até a posição 248. Ver #11.
         [Fact]
-        public void ResultadoAnterior_FormatarLinha_comportamento_atual()
+        public void ResultadoAnterior_FormatarLinha_monta_a_linha_14()
         {
             var resultado = new ResultadoAnterior
             {
@@ -156,15 +167,17 @@ namespace InterpretadorProtocoloMatrix.Tests
             resultado.FormatarLinha();
 
             string esperado =
-                "14" + "A1".PadRight(12) + Brancos(12) + "A0".PadRight(12) + Brancos(6) + "INS1".PadRight(6)
+                "14" + "A1".PadRight(12) + Brancos(6) + "A0".PadRight(12) + Brancos(6) + "INS1".PadRight(6)
                 + "P1".PadRight(12) + "GLI".PadRight(8) + "GLI".PadRight(8) + "99".PadRight(80) + Brancos(64)
-                + "20201001" + "0800" + "30";
+                + "20201001" + "0800" + Brancos(20) + "20";
             Assert.Equal(esperado, resultado.Linha);
-            Assert.Equal(236, resultado.Linha.Length);
+            Assert.Equal(250, resultado.Linha.Length);
+            Assert.Equal("A0", resultado.Linha.Substring(20, 2));
+            Assert.Equal("20201001", resultado.Linha.Substring(216, 8));
         }
 
         [Fact]
-        public void AtributosAmostraAnterior_FormatarLinha_comportamento_atual()
+        public void AtributosAmostraAnterior_FormatarLinha_monta_a_linha_15()
         {
             var atributo = new AtributosAmostraAnterior
             {
@@ -181,11 +194,14 @@ namespace InterpretadorProtocoloMatrix.Tests
             atributo.FormatarLinha();
 
             string esperado =
-                "15" + "A1".PadRight(12) + Brancos(12) + "A0".PadRight(12) + Brancos(6) + "INS1".PadRight(6)
+                "15" + "A1".PadRight(12) + Brancos(6) + "A0".PadRight(12) + Brancos(6) + "INS1".PadRight(6)
                 + "P1".PadRight(12) + "JEJUM".PadRight(8) + "8H".PadRight(80) + Brancos(72)
-                + "20201001" + "0800" + "30";
+                + "20201001" + "0800" + Brancos(20) + "20";
             Assert.Equal(esperado, atributo.Linha);
-            Assert.Equal(236, atributo.Linha.Length);
+            Assert.Equal(250, atributo.Linha.Length);
+            Assert.Equal("A0", atributo.Linha.Substring(20, 2));
+            Assert.Equal("8H", atributo.Linha.Substring(64, 2));
+            Assert.Equal("20201001", atributo.Linha.Substring(216, 8));
         }
 
         // Comportamento atual: o arquivo traz a linha do paciente e as linhas 10 já formatadas; atributos (12)
