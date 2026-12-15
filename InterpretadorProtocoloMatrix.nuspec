@@ -8,7 +8,7 @@
     <owners>$author$</owners>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
     <license type="expression">MIT</license>
-    <projectUrl>https://www.github.com/feaugustoabreu/InterpretadorProtocoloMatrix</projectUrl>
+    <projectUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</projectUrl>
     <icon>~\icon.png</icon>
     <description>$description$</description>
     <releaseNotes>Summary of changes made in this release of the package.</releaseNotes>
