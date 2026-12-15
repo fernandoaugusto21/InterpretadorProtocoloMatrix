@@ -16,6 +16,7 @@
     <PackageReleaseNotes>Ajustado o encode de leitura dos arquivos recebidos da TM</PackageReleaseNotes>
     <AssemblyVersion>1.0.0.6</AssemblyVersion>
     <FileVersion>1.0.0.6</FileVersion>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="Properties\" />
