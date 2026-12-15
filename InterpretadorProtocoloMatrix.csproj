@@ -5,7 +5,6 @@
     <Description>Interpretador .NET para ler e escrever arquivos .RCB e .ENV utilizados no protocolo Matrix pelo MatrixConnect</Description>
     <Authors>Fernando de Abreu</Authors>
     <Company />
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <Copyright>2020</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -17,13 +16,11 @@
     <PackageReleaseNotes>Ajustado o encode de leitura dos arquivos recebidos da TM</PackageReleaseNotes>
     <AssemblyVersion>1.0.0.6</AssemblyVersion>
     <FileVersion>1.0.0.6</FileVersion>
-    <UserSecretsId>5944a8f6-ce8e-49ed-bb4c-d5a4814e3607</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="Properties\" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.Build.Framework" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
   </ItemGroup>
 </Project>
