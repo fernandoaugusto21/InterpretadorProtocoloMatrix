@@ -245,7 +245,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         // Comportamento atual: todas as linhas 21 do arquivo vão para todas as amostras do paciente,
-        // sem considerar a amostra a que pertencem.
+        // sem considerar a amostra a que pertencem. Ver #13.
         [Fact]
         public void ImportarPacientes_comportamento_atual_resultados_vao_para_todas_as_amostras()
         {
@@ -269,7 +269,7 @@ namespace InterpretadorProtocoloMatrix.Tests
             }
         }
 
-        // Comportamento atual: uma linha em branco no meio do arquivo derruba a importação inteira.
+        // Comportamento atual: uma linha em branco no meio do arquivo derruba a importação inteira. Ver #13.
         [Fact]
         public void ImportarPacientes_comportamento_atual_linha_em_branco_lanca_excecao()
         {

@@ -38,7 +38,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         // Comportamento atual: o laço usa "=+" (atribuição) em vez de "+=", então só o último caractere
-        // entra na conta, e o formato "X" não completa com zero à esquerda. Ver a issue dos dígitos de verificação.
+        // entra na conta, e o formato "X" não completa com zero à esquerda. Ver #9.
         [Theory]
         [InlineData("A", "41")]
         [InlineData("BA", "41")]
@@ -90,7 +90,7 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal("C", Ordem.Cancelar.Valor);
         }
 
-        // Comportamento atual: o construtor faz "Valor = Valor" e ignora o argumento.
+        // Comportamento atual: o construtor faz "Valor = Valor" e ignora o argumento. Ver #12.
         [Fact]
         public void TipoDadoAdicional_comportamento_atual_Valor_nulo()
         {

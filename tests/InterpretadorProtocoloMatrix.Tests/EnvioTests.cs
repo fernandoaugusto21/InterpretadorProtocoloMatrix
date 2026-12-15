@@ -57,7 +57,7 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal(new string('N', 50), paciente.Nome);
         }
 
-        // Comportamento atual: o construtor chama FormatarLinha antes de existir uma Ordem; o erro é engolido.
+        // Comportamento atual: o construtor chama FormatarLinha antes de existir uma Ordem; o erro é engolido. Ver #14.
         [Fact]
         public void AmostraEnvio_sem_Ordem_falha_ao_formatar()
         {
@@ -70,7 +70,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         // Comportamento atual: o laço de exames vai de 0 a 20 (21 exames de 8), e a linha sai com 258 caracteres,
-        // não 250 como as outras. Ver a issue do tamanho da linha 10.
+        // não 250 como as outras. Ver #10.
         [Fact]
         public void AmostraEnvio_FormatarLinha_comportamento_atual_com_21_exames()
         {
@@ -111,7 +111,7 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal(250, atributo.Linha.Length);
         }
 
-        // Comportamento atual: campos não atribuídos ficam nulos e somem da linha, que sai mais curta.
+        // Comportamento atual: campos não atribuídos ficam nulos e somem da linha, que sai mais curta. Ver #14.
         [Fact]
         public void Atributo_sem_campos_comportamento_atual_linha_curta()
         {
@@ -136,7 +136,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         // Comportamento atual: Reservado15 tem 12 posições, não 6 (o campo seguinte é documentado no índice 21),
-        // e a linha não é completada até a posição 248. Ver a issue do layout das linhas 14 e 15.
+        // e a linha não é completada até a posição 248. Ver #11.
         [Fact]
         public void ResultadoAnterior_FormatarLinha_comportamento_atual()
         {
@@ -189,7 +189,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         // Comportamento atual: o arquivo traz a linha do paciente e as linhas 10 já formatadas; atributos (12)
-        // e dados estendidos (13) das amostras não entram, e nada é formatado aqui.
+        // e dados estendidos (13) das amostras não entram, e nada é formatado aqui. Ver #14.
         [Fact]
         public void GerarArquivoInterfaceado_junta_paciente_e_amostras()
         {
