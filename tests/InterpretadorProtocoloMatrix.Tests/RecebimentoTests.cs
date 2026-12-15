@@ -281,10 +281,8 @@ namespace InterpretadorProtocoloMatrix.Tests
             }
         }
 
-        // Comportamento atual: todas as linhas 21 do arquivo vão para todas as amostras do paciente,
-        // sem considerar a amostra a que pertencem. Ver #13.
         [Fact]
-        public void ImportarPacientes_comportamento_atual_resultados_vao_para_todas_as_amostras()
+        public void ImportarPacientes_cada_resultado_vai_para_a_amostra_anterior()
         {
             string caminho = GravarArquivo(Linhas.Windows1252,
                 LinhaPaciente("P1", "SILVA, JOSÉ"),
@@ -298,7 +296,8 @@ namespace InterpretadorProtocoloMatrix.Tests
                 var amostras = Assert.Single(PacienteRecebimento.ImportarPacientes(caminho)).Amostras;
 
                 Assert.Equal(2, amostras.Count);
-                Assert.All(amostras, a => Assert.Equal(new[] { "GLI", "COL" }, a.Resultados.Select(r => r.ExameLIS.Trim())));
+                Assert.Equal(new[] { "GLI" }, amostras[0].Resultados.Select(r => r.ExameLIS.Trim()));
+                Assert.Equal(new[] { "COL" }, amostras[1].Resultados.Select(r => r.ExameLIS.Trim()));
             }
             finally
             {
@@ -306,15 +305,73 @@ namespace InterpretadorProtocoloMatrix.Tests
             }
         }
 
-        // Comportamento atual: uma linha em branco no meio do arquivo derruba a importação inteira. Ver #13.
         [Fact]
-        public void ImportarPacientes_comportamento_atual_linha_em_branco_lanca_excecao()
+        public void ImportarPacientes_ignora_linhas_em_branco_e_curtas()
         {
-            string caminho = GravarArquivo(Linhas.Windows1252, LinhaPaciente("P1", "SILVA, JOSÉ"), "");
+            string caminho = GravarArquivo(Linhas.Windows1252,
+                "",
+                LinhaPaciente("P1", "SILVA, JOSÉ"),
+                "2",
+                LinhaAmostra("A1", "P1"),
+                LinhaResultado("GLI", "99").Substring(0, 100),
+                LinhaResultado("COL", "180"),
+                "   ");
 
             try
             {
-                Assert.Throws<ArgumentOutOfRangeException>(() => PacienteRecebimento.ImportarPacientes(caminho));
+                var paciente = Assert.Single(PacienteRecebimento.ImportarPacientes(caminho));
+                var amostra = Assert.Single(paciente.Amostras);
+                Assert.Equal(new[] { "COL" }, amostra.Resultados.Select(r => r.ExameLIS.Trim()));
+            }
+            finally
+            {
+                File.Delete(caminho);
+            }
+        }
+
+        [Fact]
+        public void ImportarPacientes_amostra_sem_linha_11_gera_paciente_so_com_registro()
+        {
+            string caminho = GravarArquivo(Linhas.Windows1252,
+                LinhaAmostra("A1", "P1"),
+                LinhaResultado("GLI", "99"),
+                "2200003AB");
+
+            try
+            {
+                var paciente = Assert.Single(PacienteRecebimento.ImportarPacientes(caminho));
+                Assert.Equal("P1".PadRight(12), paciente.RegistroPaciente);
+                Assert.Null(paciente.Nome);
+                Assert.Null(paciente.Linha);
+                var amostra = Assert.Single(paciente.Amostras);
+                Assert.Equal("A1".PadRight(12), amostra.Amostra);
+                Assert.Equal(new[] { "GLI" }, amostra.Resultados.Select(r => r.ExameLIS.Trim()));
+            }
+            finally
+            {
+                File.Delete(caminho);
+            }
+        }
+
+        [Fact]
+        public void ImportarPacientes_separa_amostras_por_paciente_mesmo_com_linha_11_depois()
+        {
+            string caminho = GravarArquivo(Linhas.Windows1252,
+                LinhaAmostra("A1", "P1"),
+                LinhaResultado("GLI", "99"),
+                LinhaPaciente("P2", "SOUZA, ANA"),
+                LinhaAmostra("A2", "P2"),
+                LinhaResultado("COL", "180"),
+                LinhaPaciente("P1", "SILVA, JOSÉ"));
+
+            try
+            {
+                var pacientes = PacienteRecebimento.ImportarPacientes(caminho);
+
+                Assert.Equal(new[] { "SILVA, JOSÉ", "SOUZA, ANA" }, pacientes.Select(p => p.Nome.Trim()));
+                Assert.Equal(new[] { "A1" }, pacientes[0].Amostras.Select(a => a.Amostra.Trim()));
+                Assert.Equal(new[] { "A2" }, pacientes[1].Amostras.Select(a => a.Amostra.Trim()));
+                Assert.Equal(new[] { "GLI" }, pacientes[0].Amostras[0].Resultados.Select(r => r.ExameLIS.Trim()));
             }
             finally
             {
