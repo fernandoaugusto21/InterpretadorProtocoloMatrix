@@ -170,7 +170,7 @@ namespace InterpretadorProtocoloMatrix
                 ArquivoRCB.Directory.Create();
 
                 //SALVA XML EM DISCO
-                System.IO.File.WriteAllText(ArquivoRCB.FullName, strBody, System.Text.Encoding.GetEncoding("ISO-8859-1"));
+                System.IO.File.WriteAllText(ArquivoRCB.FullName, strBody, Codificacoes.Iso88591);
 
                 strMensagem = "Arquivo .RCB salvo com sucesso.";
                 return true;
