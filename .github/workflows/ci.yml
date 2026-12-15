@@ -25,7 +25,7 @@ jobs:
         run: dotnet build InterpretadorProtocoloMatrix.sln -c Release --no-restore
 
       - name: Test
-        run: dotnet test InterpretadorProtocoloMatrix.sln -c Release --no-build --logger "trx;LogFileName=resultados.trx" --results-directory TestResults
+        run: dotnet test InterpretadorProtocoloMatrix.sln -c Release --no-build --logger "trx;LogFilePrefix=resultados" --results-directory TestResults
 
       - name: Publicar resultados dos testes
         if: always()
