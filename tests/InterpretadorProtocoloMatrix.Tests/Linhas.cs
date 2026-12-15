@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 
 namespace InterpretadorProtocoloMatrix.Tests
 {
@@ -7,6 +8,14 @@ namespace InterpretadorProtocoloMatrix.Tests
     /// </summary>
     internal static class Linhas
     {
+        /// <summary>Windows-1252 nos dois alvos; no .NET moderno só existe via CodePagesEncodingProvider.</summary>
+        public static Encoding Windows1252 { get; } =
+#if NETFRAMEWORK
+            Encoding.GetEncoding(1252);
+#else
+            CodePagesEncodingProvider.Instance.GetEncoding(1252);
+#endif
+
         public static string Montar(int largura, params (int posicao, string valor)[] campos)
         {
             var linha = new string(' ', largura).ToCharArray();

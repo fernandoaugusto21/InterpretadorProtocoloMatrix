@@ -231,7 +231,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         [Fact]
         public void ImportarPacientes_le_arquivo_ENV_em_Windows_1252_com_acentos()
         {
-            string caminho = GravarArquivo(Encoding.GetEncoding(1252),
+            string caminho = GravarArquivo(Linhas.Windows1252,
                 Util.MatrixRuler,
                 LinhaPaciente("P1", "CONCEIÇÃO, JOSÉ"),
                 LinhaAmostra("A1", "P1"),
@@ -284,7 +284,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         [Fact]
         public void ImportarPacientes_comportamento_atual_resultados_vao_para_todas_as_amostras()
         {
-            string caminho = GravarArquivo(Encoding.GetEncoding(1252),
+            string caminho = GravarArquivo(Linhas.Windows1252,
                 LinhaPaciente("P1", "SILVA, JOSÉ"),
                 LinhaAmostra("A1", "P1"),
                 LinhaResultado("GLI", "99"),
@@ -308,7 +308,7 @@ namespace InterpretadorProtocoloMatrix.Tests
         [Fact]
         public void ImportarPacientes_comportamento_atual_linha_em_branco_lanca_excecao()
         {
-            string caminho = GravarArquivo(Encoding.GetEncoding(1252), LinhaPaciente("P1", "SILVA, JOSÉ"), "");
+            string caminho = GravarArquivo(Linhas.Windows1252, LinhaPaciente("P1", "SILVA, JOSÉ"), "");
 
             try
             {
