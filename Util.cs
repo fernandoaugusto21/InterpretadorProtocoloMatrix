@@ -70,7 +70,7 @@ namespace InterpretadorProtocoloMatrix
     {
         private TipoDadoAdicional(string valor)
         {
-            Valor = Valor;
+            Valor = valor;
         }
 
         public string Valor { get; set; }
