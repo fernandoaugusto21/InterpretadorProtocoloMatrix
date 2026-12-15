@@ -389,7 +389,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string amostra;
+        private string amostra = string.Empty.NormalizeProperty(12);
         public string Amostra
         {
             get => amostra;
@@ -405,7 +405,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Como uma amostra pode, em determinado momento, estar vinculada a um ou mais instrumentos, o LIS pode indicar que o atributo sendo recebido aplica-se apenas ao instrumento designado neste campo. Caso este campo seja enviado pelo LIS em branco, o MatrixConnect associará o atributo a todas as ocorrências da amostra indicada, em todos os instrumentos aos quais esteja a amostra vinculada. É necessário, entretanto, que o atributo esteja definido no MatrixConnect para o instrumento em questão; caso contrário, mesmo que a amostra esteja vinculada ao instrumento, o atributo será desconsiderado. (índice = 27)
         /// </summary>
         [StringLength(6, MinimumLength = 6)]
-        private string instrumento;
+        private string instrumento = string.Empty.NormalizeProperty(6);
         public string Instrumento
         {
             get => instrumento;
@@ -417,7 +417,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string attributo;
+        private string attributo = string.Empty.NormalizeProperty(8);
         public string Attributo
         {
             get => attributo;
@@ -429,7 +429,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(80, MinimumLength = 80)]
-        private string valor;
+        private string valor = string.Empty.NormalizeProperty(80);
         public string Valor
         {
             get => valor;
@@ -497,7 +497,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string amostra;
+        private string amostra = string.Empty.NormalizeProperty(12);
         public string Amostra
         {
             get => amostra;
@@ -513,7 +513,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Como uma amostra pode, em determinado momento, estar vinculada a um ou mais instrumentos, o LIS pode indicar que os dados sendo recebido aplicam-se apenas ao instrumento designado neste campo. Caso este campo seja enviado pelo LIS em branco, o MatrixConnect associará os dados a todas as ocorrências da amostra indicada, em todos os instrumentos aos quais esteja a amostra vinculada. (alguns desses dados, para serem aceitos, dependem de configuração específica no MatrixConnect). (índice = 27)
         /// </summary>
         [StringLength(6, MinimumLength = 6)]
-        private string instrumento;
+        private string instrumento = string.Empty.NormalizeProperty(6);
         public string Instrumento
         {
             get => instrumento;
@@ -524,7 +524,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         ///  Identifica se qual é código pelo qual a amostra será referenciada no instrumento. Este campo é utilizado para instrumentos que não trabalham com a identificação da amostra propriamente dita, mas sim com uma numeração interna (geralmente um número sequencial do próprio instrumento). Este dado apenas será recebido, se no MatrixConnect o instrumento estiver configurado para trabalhar com identificação interna de amostra. Além de poder ser enviado pelo LIS, este campo poderá ser editado posteriormente pelo usuário. (índice = 33)
         /// </summary>
         [StringLength(18, MinimumLength = 18)]
-        private string codigoAmostraNoInstrumento;
+        private string codigoAmostraNoInstrumento = string.Empty.NormalizeProperty(18);
         public string CodigoAmostraNoInstrumento
         {
             get => codigoAmostraNoInstrumento;
@@ -594,7 +594,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string amostra;
+        private string amostra = string.Empty.NormalizeProperty(12);
         public string Amostra
         {
             get => amostra;
@@ -604,14 +604,14 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// <summary>
         ///Índice = 15
         /// </summary>
-        public string Reservado15 { get; } = string.Empty.PadLeft(12, ' ');
+        public string Reservado15 { get; } = string.Empty.PadLeft(6, ' ');
 
         /// <summary>
         /// Identificação anterior da amostra que possui resultados anteriores. (índice = 21)
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string identificacaoAnterior;
+        private string identificacaoAnterior = string.Empty.NormalizeProperty(12);
         public string IdentificacaoAnterior
         {
             get => identificacaoAnterior;
@@ -627,7 +627,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Campo opcional usada na gravação do resultado. Caso ele seja omitido, o MatrixConnect irá gravar o resultado anterior em todos os instrumentos em que for encontrado o mesmo número de amostra. (índice = 39)
         /// </summary>
         [StringLength(6, MinimumLength = 6)]
-        private string instrumento;
+        private string instrumento = string.Empty.NormalizeProperty(6);
         public string Instrumento
         {
             get => instrumento;
@@ -638,7 +638,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Campo opcional usado para a consistência do resultado. Caso ele seja enviado, o MatrixConnect irá verificar se o registro é o mesmo que se encontra na amostra atual que está no MatrixConnect. (índice = 45)
         /// </summary>
         [StringLength(12, MinimumLength = 12)]
-        private string registroPaciente;
+        private string registroPaciente = string.Empty.NormalizeProperty(12);
         public string RegistroPaciente
         {
             get => registroPaciente;
@@ -650,7 +650,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string exameLIS;
+        private string exameLIS = string.Empty.NormalizeProperty(8);
         public string ExameLIS
         {
             get => exameLIS;
@@ -662,7 +662,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string parametroLIS;
+        private string parametroLIS = string.Empty.NormalizeProperty(8);
         public string ParametroLIS
         {
             get => parametroLIS;
@@ -674,7 +674,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(80, MinimumLength = 80)]
-        private string resultado;
+        private string resultado = string.Empty.NormalizeProperty(80);
         public string Resultado
         {
             get => resultado;
@@ -691,7 +691,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string dataPedido;
+        private string dataPedido = string.Empty.NormalizeProperty(8);
         public string DataPedido
         {
             get => dataPedido;
@@ -703,12 +703,17 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(4, MinimumLength = 4)]
-        private string horaPedido;
+        private string horaPedido = string.Empty.NormalizeProperty(4);
         public string HoraPedido
         {
             get => horaPedido;
             set => horaPedido = value.NormalizeProperty(4);
         }
+
+        /// <summary>
+        ///Índice = 229
+        /// </summary>
+        public string Reservado229 { get; } = string.Empty.PadLeft(20, ' ');
 
         /// <summary>
         ///Índice = 249
@@ -741,7 +746,8 @@ namespace InterpretadorProtocoloMatrix.Envio
                     Resultado +
                     Reservado153 +
                     DataPedido +
-                    HoraPedido;
+                    HoraPedido +
+                    Reservado229;
 
                 DigitosVerificacao = Util.CalcularModulo256(Linha);
                 Linha += DigitosVerificacao;
@@ -776,7 +782,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string amostra;
+        private string amostra = string.Empty.NormalizeProperty(12);
         public string Amostra
         {
             get => amostra;
@@ -786,14 +792,14 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// <summary>
         ///Índice = 15
         /// </summary>
-        public string Reservado15 { get; } = string.Empty.PadLeft(12, ' ');
+        public string Reservado15 { get; } = string.Empty.PadLeft(6, ' ');
 
         /// <summary>
         /// Identificação anterior da amostra que possui resultados anteriores. (índice = 21)
         /// </summary>
         [Required()]
         [StringLength(12, MinimumLength = 12)]
-        private string identificacaoAnterior;
+        private string identificacaoAnterior = string.Empty.NormalizeProperty(12);
         public string IdentificacaoAnterior
         {
             get => identificacaoAnterior;
@@ -809,7 +815,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Campo opcional usada na gravação do resultado. Caso ele seja omitido, o MatrixConnect irá gravar o resultado anterior em todos os instrumentos em que for encontrado o mesmo número de amostra .(índice = 39)
         /// </summary>
         [StringLength(6, MinimumLength = 6)]
-        private string instrumento;
+        private string instrumento = string.Empty.NormalizeProperty(6);
         public string Instrumento
         {
             get => instrumento;
@@ -820,7 +826,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// Campo opcional usado para a consistência do resultado. Caso ele seja enviado, o MatrixConnect irá verificar se o registro é o mesmo que se encontra na amostra atual que está no MatrixConnect. (índice = 45)
         /// </summary>
         [StringLength(12, MinimumLength = 12)]
-        private string registroPaciente;
+        private string registroPaciente = string.Empty.NormalizeProperty(12);
         public string RegistroPaciente
         {
             get => registroPaciente;
@@ -832,7 +838,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string attributo;
+        private string attributo = string.Empty.NormalizeProperty(8);
         public string Attributo
         {
             get => attributo;
@@ -844,7 +850,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(80, MinimumLength = 80)]
-        private string valor;
+        private string valor = string.Empty.NormalizeProperty(80);
         public string Valor
         {
             get => valor;
@@ -861,7 +867,7 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(8, MinimumLength = 8)]
-        private string dataPedido;
+        private string dataPedido = string.Empty.NormalizeProperty(8);
         public string DataPedido
         {
             get => dataPedido;
@@ -873,12 +879,17 @@ namespace InterpretadorProtocoloMatrix.Envio
         /// </summary>
         [Required()]
         [StringLength(4, MinimumLength = 4)]
-        private string horaPedido;
+        private string horaPedido = string.Empty.NormalizeProperty(4);
         public string HoraPedido
         {
             get => horaPedido;
             set => horaPedido = value.NormalizeProperty(4);
         }
+
+        /// <summary>
+        ///Índice = 229
+        /// </summary>
+        public string Reservado229 { get; } = string.Empty.PadLeft(20, ' ');
 
         /// <summary>
         ///Índice = 249
@@ -910,7 +921,8 @@ namespace InterpretadorProtocoloMatrix.Envio
                     Valor +
                     Reservado145 +
                     DataPedido +
-                    HoraPedido;
+                    HoraPedido +
+                    Reservado229;
 
                 DigitosVerificacao = Util.CalcularModulo256(Linha);
                 Linha += DigitosVerificacao;
