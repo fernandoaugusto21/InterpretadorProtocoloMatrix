@@ -162,7 +162,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 if (!_exames.Any())
                 {
-                    for (int i = 0; i <= 20; i++)
+                    for (int i = 0; i < QuantidadeExames; i++)
                         _exames.Add(string.Format("EXAME{0}", i), string.Empty.NormalizeProperty(8));
                 }
 
@@ -171,6 +171,11 @@ namespace InterpretadorProtocoloMatrix.Envio
             set => _exames = value;
         }
         private Dictionary<string, string> _exames = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Quantidade de exames de uma linha 10 (chaves "EXAME0" a "EXAME19").
+        /// </summary>
+        public const int QuantidadeExames = 20;
 
         /// <summary>
         ///Índice = 249
@@ -209,8 +214,23 @@ namespace InterpretadorProtocoloMatrix.Envio
                     Origem +
                     DataColeta;
 
-                for (int i = 0; i <= 20; i++)
-                    Linha += Exames[string.Format("EXAME{0}", i)];
+                var chaves = Enumerable.Range(0, QuantidadeExames).Select(i => string.Format("EXAME{0}", i)).ToList();
+                var excedentes = Exames
+                    .Where(e => !chaves.Contains(e.Key) && !string.IsNullOrWhiteSpace(e.Value))
+                    .Select(e => e.Key)
+                    .ToList();
+                if (excedentes.Any())
+                {
+                    Linha = null;
+                    rmc.bitSucesso = false;
+                    rmc.Mensagem = string.Format(
+                        "A linha 10 aceita no máximo {0} exames (EXAME0 a EXAME{1}); informe os demais em outra linha 10. Chaves fora do layout: {2}.",
+                        QuantidadeExames, QuantidadeExames - 1, string.Join(", ", excedentes));
+                    return rmc;
+                }
+
+                foreach (var chave in chaves)
+                    Linha += Exames.TryGetValue(chave, out var exame) ? exame.NormalizeProperty(8) : string.Empty.NormalizeProperty(8);
 
                 DigitosVerificacao = Util.CalcularModulo256(Linha);
                 Linha += DigitosVerificacao;
