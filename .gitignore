@@ -1,0 +1,13 @@
+# Saídas de build
+bin/
+obj/
+*.nupkg
+*.snupkg
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Resultados de testes
+TestResults/
