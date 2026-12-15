@@ -129,18 +129,20 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal("00200", grafico.Dado20);
         }
 
-        [Fact]
-        public void DadosAdicionaisGrafico_ImportarLinha_le_a_linha_26()
+        [Theory]
+        [InlineData("MIN")]
+        [InlineData("TSH")]
+        public void DadosAdicionaisGrafico_ImportarLinha_le_a_linha_26(string mnemonico)
         {
             var adicionais = new DadosAdicionaisGrafico();
 
             var retorno = adicionais.ImportarLinha(
-                Montar((1, "26"), (3, "HEMO"), (11, "LMNE"), (26, "MIN"), (29, "0001"), (33, "00001"), (38, "00010"),
+                Montar((1, "26"), (3, "HEMO"), (11, "LMNE"), (26, mnemonico), (29, "0001"), (33, "00001"), (38, "00010"),
                        (223, "00020"), (228, "00200"), (249, "5E")));
 
             Assert.True(retorno.bitSucesso, retorno.Mensagem);
             Assert.Equal(TipoLinha.DadosAdicionaisGrafico, adicionais.Tipo);
-            Assert.NotNull(adicionais.TipoDadoAdicional);
+            Assert.Equal(mnemonico, adicionais.TipoDadoAdicional.Valor);
             Assert.Equal("0001", adicionais.Sequencia);
             Assert.Equal("00001", adicionais.IdPonto1);
             Assert.Equal("00010", adicionais.ValorPonto1);

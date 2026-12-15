@@ -109,12 +109,11 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal("C", Ordem.Cancelar.Valor);
         }
 
-        // Comportamento atual: o construtor faz "Valor = Valor" e ignora o argumento. Ver #12.
         [Fact]
-        public void TipoDadoAdicional_comportamento_atual_Valor_nulo()
+        public void TipoDadoAdicional_tem_os_mnemonicos_do_protocolo()
         {
-            Assert.Null(TipoDadoAdicional.MIN.Valor);
-            Assert.Null(TipoDadoAdicional.TSH.Valor);
+            Assert.Equal("MIN", TipoDadoAdicional.MIN.Valor);
+            Assert.Equal("TSH", TipoDadoAdicional.TSH.Valor);
         }
     }
 }
