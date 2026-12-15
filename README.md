@@ -49,8 +49,9 @@ partir de 1. As linhas têm 250 posições, e as duas últimas são os dígitos 
 ## Enviar uma amostra (`.RCB`)
 
 Cada classe de envio tem `FormatarLinha()`, que monta `Linha` a partir das propriedades. Nas propriedades de texto, o
-valor é completado com espaços ou truncado no tamanho do campo. Os exames ficam num dicionário (`EXAME0`, `EXAME1`, ...)
-e não são ajustados: passe cada código já com 8 posições.
+valor é completado com espaços ou truncado no tamanho do campo. Os exames ficam num dicionário de 20 chaves (`EXAME0` a
+`EXAME19`), também ajustadas a 8 posições. Uma chave fora dessa faixa com valor preenchido faz `FormatarLinha` falhar:
+pelo protocolo, exames além do 20º vão em outra linha 10.
 
 ```csharp
 using InterpretadorProtocoloMatrix;
@@ -59,7 +60,7 @@ using InterpretadorProtocoloMatrix.Envio;
 var amostra = new AmostraEnvio
 {
     Amostra = "A1",
-    Ordem = Ordem.Vazia,   // inclusão ou atualização; há também Reiniciar, Excluir, ExcluirSemResultados e Cancelar
+    Ordem = Ordem.Vazia,   // o padrão: inclusão ou atualização; há também Reiniciar, Excluir, ExcluirSemResultados e Cancelar
     Agrupamento = "G1",
     HoraColeta = "0930",
     Material = "SORO",
@@ -67,8 +68,8 @@ var amostra = new AmostraEnvio
     Origem = "ONCO",
     DataColeta = "20201105"
 };
-amostra.Exames["EXAME0"] = "GLI".PadRight(8);
-amostra.FormatarLinha();
+amostra.Exames["EXAME0"] = "GLI";
+amostra.AtributosAmostra.Add(new Atributo { Attributo = "JEJUM", Valor = "8H" });
 
 var paciente = new Paciente
 {
@@ -79,7 +80,6 @@ var paciente = new Paciente
     Cor = "B"
 };
 paciente.AmostrasPaciente.Add(amostra);
-paciente.FormatarLinha();
 
 if (paciente.GerarArquivoInterfaceado(out string conteudo)
     && Util.SalvarArquivoRCB(@"C:\MatrixConnect\Entrada", 1, "A1", conteudo, out string mensagem))
@@ -88,8 +88,11 @@ if (paciente.GerarArquivoInterfaceado(out string conteudo)
 }
 ```
 
-`GerarArquivoInterfaceado` junta a linha do paciente e as linhas 10 das amostras, nessa ordem. Ele não chama
-`FormatarLinha`, então formate cada objeto antes. `SalvarArquivoRCB` cria o diretório se ele não existir.
+`GerarArquivoInterfaceado` formata cada objeto e junta as linhas nesta ordem: a 11 do paciente e, para cada amostra, a
+10, as 12 de `AtributosAmostra` e a 13 de `DadosExtendidosAmostra`. A linha 13 só sai quando `Instrumento` ou
+`CodigoAmostraNoInstrumento` está preenchido. Campos em branco são herdados: a amostra recebe o `RegistroPaciente` do
+paciente, e as linhas 12 e 13 recebem a `Amostra` da linha 10. Se alguma linha falhar, o método devolve `false` e a
+mensagem em `conteudo`. `SalvarArquivoRCB` cria o diretório se ele não existir.
 
 ## Receber resultados (`.ENV`)
 
@@ -103,7 +106,9 @@ foreach (var paciente in Paciente.ImportarPacientes(@"C:\MatrixConnect\Saida\lot
 ```
 
 Os campos lidos mantêm a largura do layout, com os espaços; use `Trim()` ao exibir. A importação ignora a régua de
-posições (`Util.MatrixRuler`).
+posições (`Util.MatrixRuler`) e as linhas em branco ou
+com menos de 250 caracteres. Cada resultado (linha 21) vai para a amostra (linha 20) que o precede, e a amostra vai para o
+paciente pelo registro; sem a linha 11 correspondente, o paciente fica só com `RegistroPaciente`.
 
 Para ler uma linha avulsa, cada classe de recebimento tem `ImportarLinha(string)`.
 
@@ -140,14 +145,14 @@ Até a 1.0.0.7, a leitura usava `Encoding.Default`. No .NET Framework em Windows
 
 ## Defeitos conhecidos
 
-Os testes de caracterização registram o comportamento atual, inclusive estes defeitos ainda abertos:
+Os testes de caracterização registram o comportamento atual, inclusive o do defeito #9:
 
-- [#9](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/9): `CalcularModulo256` considera só o último caractere da linha.
-- [#10](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/10): `AmostraEnvio` sai com 21 exames (`EXAME0` a `EXAME20`) e 258 posições.
-- [#11](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/11): nas linhas 14 e 15, `Reservado15` tem 12 posições e a linha, 236.
-- [#12](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/12): `TipoDadoAdicional.Valor` é sempre nulo.
-- [#13](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/13): `ImportarPacientes` liga todos os resultados a todas as amostras, e uma linha em branco interrompe a leitura.
-- [#14](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/14): campos não preenchidos encurtam a linha, e `GerarArquivoInterfaceado` omite as linhas 12 e 13.
+- [#9](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/9): `CalcularModulo256` considera só o último caractere da linha. A correção espera a confirmação do algoritmo com um `.ENV` real.
+- [#26](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/26): `ImportarPacientes` não associa as linhas 22 a 27 à amostra.
+- [#27](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/27): as linhas 14 e 15 não têm lugar no modelo nem em `GerarArquivoInterfaceado`.
+- [#28](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/issues/28): a importação não confere os dígitos de verificação (depende do #9).
+
+As issues #10 a #14 foram corrigidas na 2.0.1.
 
 ## Compilar e testar
 

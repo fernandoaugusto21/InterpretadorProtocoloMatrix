@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net472;net10.0</TargetFrameworks>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Description>Interpretador .NET para ler e escrever arquivos .RCB e .ENV utilizados no protocolo Matrix pelo MatrixConnect</Description>
     <Authors>Fernando de Abreu</Authors>
     <Company />
@@ -14,17 +14,17 @@
     <RepositoryUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</RepositoryUrl>
     <PackageTags>matrixconnect matrixsaude tm laboratorial protocolo matrix</PackageTags>
     <NeutralLanguage>pt-BR</NeutralLanguage>
-    <PackageReleaseNotes>2.0.0
-- Alvos net472 e net10.0.
-- Leitura do .ENV sempre em Windows-1252 e gravação do .RCB em ISO-8859-1, explícitas em qualquer runtime.
-- RetornoMatrixConnect.Excecao guarda a exceção original.
-- SalvarArquivoRCB monta o caminho com Path.Combine: diretório vazio passa a gravar no diretório corrente, não na raiz da unidade.
-- Ícone e README embutidos no pacote.
+    <PackageReleaseNotes>2.0.1
+- Linha 10 com 20 exames (EXAME0 a EXAME19) e 250 posições; cada exame é ajustado a 8 posições, e exame fora do layout faz FormatarLinha falhar (#10).
+- Linhas 14 e 15 com Reservado15 de 6 posições e 250 no total; campos não preenchidos não encurtam mais as linhas 12 a 15 (#11, #14).
+- TipoDadoAdicional.Valor guarda MIN e TSH (#12).
+- ImportarPacientes liga cada resultado à sua amostra, ignora linhas em branco ou curtas e aceita amostra sem linha 11 (#13).
+- GerarArquivoInterfaceado formata tudo e inclui as linhas 12 e 13; AmostraEnvio começa com Ordem.Vazia e não formata no construtor (#14).
 
-Defeitos conhecidos: issues #9 a #14.
+Defeitos conhecidos: issues #9, #26, #27 e #28.
 Detalhes: https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/releases</PackageReleaseNotes>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <FileVersion>2.0.1.0</FileVersion>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
