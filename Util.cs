@@ -95,6 +95,11 @@ namespace InterpretadorProtocoloMatrix
         public bool bitSucesso { get; set; }
         
         public string Mensagem { get; set; }
+
+        /// <summary>
+        /// Exceção que causou a falha, quando houver; nula em caso de sucesso.
+        /// </summary>
+        public Exception Excecao { get; set; }
     }
 
     public static class Util
@@ -163,7 +168,7 @@ namespace InterpretadorProtocoloMatrix
             try
             {
                 //CONSTRUTOR DO NOME DO ARQUIVO
-                string strFileName = $"{strDiretorio}\\{DateTime.Now.ToString("yyyyMMddTHHmmss")}_{iCodCliente}_{strIdAmostra}.RCB";
+                string strFileName = System.IO.Path.Combine(strDiretorio, $"{DateTime.Now.ToString("yyyyMMddTHHmmss")}_{iCodCliente}_{strIdAmostra}.RCB");
 
                 //SE NÃO EXISTIR, CRIA O DIRETÓRIO SOLICITADO
                 System.IO.FileInfo ArquivoRCB = new System.IO.FileInfo(strFileName);
