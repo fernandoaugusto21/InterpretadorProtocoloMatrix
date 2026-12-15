@@ -48,7 +48,7 @@ jobs:
 
       - name: Push
         shell: pwsh
-        run: dotnet nuget push "pacotes/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "pacotes\*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Release no GitHub
         shell: pwsh
