@@ -58,14 +58,25 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal(new string('N', 50), paciente.Nome);
         }
 
-        // Comportamento atual: o construtor chama FormatarLinha antes de existir uma Ordem; o erro é engolido. Ver #14.
         [Fact]
-        public void AmostraEnvio_sem_Ordem_falha_ao_formatar()
+        public void AmostraEnvio_nova_tem_Ordem_vazia_e_so_formata_quando_pedido()
         {
             var amostra = new AmostraEnvio();
 
             Assert.Null(amostra.Linha);
+            Assert.Equal(" ", amostra.Ordem.Valor);
             var retorno = amostra.FormatarLinha();
+            Assert.True(retorno.bitSucesso, retorno.Mensagem);
+            Assert.Equal(250, amostra.Linha.Length);
+        }
+
+        [Fact]
+        public void AmostraEnvio_com_Ordem_nula_falha_ao_formatar()
+        {
+            var amostra = new AmostraEnvio { Ordem = null };
+
+            var retorno = amostra.FormatarLinha();
+
             Assert.False(retorno.bitSucesso);
             Assert.False(string.IsNullOrEmpty(retorno.Mensagem));
         }
@@ -258,24 +269,92 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.Equal("20201001", atributo.Linha.Substring(216, 8));
         }
 
-        // Comportamento atual: o arquivo traz a linha do paciente e as linhas 10 já formatadas; atributos (12)
-        // e dados estendidos (13) das amostras não entram, e nada é formatado aqui. Ver #14.
+        private static string[] Linhas(string arquivo) =>
+            arquivo.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries);
+
         [Fact]
-        public void GerarArquivoInterfaceado_junta_paciente_e_amostras()
+        public void GerarArquivoInterfaceado_formata_e_junta_as_linhas_11_10_12_e_13()
         {
-            var amostra = NovaAmostra();
-            amostra.AtributosAmostra.Add(new Atributo { Amostra = "A1", Attributo = "JEJUM", Valor = "8H" });
-            amostra.FormatarLinha();
+            var a1 = NovaAmostra();
+            a1.AtributosAmostra.Add(new Atributo { Attributo = "JEJUM", Valor = "8H" });
+            a1.AtributosAmostra.Add(new Atributo { Attributo = "VOLUME", Valor = "5ML" });
+            a1.DadosExtendidosAmostra.CodigoAmostraNoInstrumento = "0042";
+            var a2 = NovaAmostra();
+            a2.Amostra = "A2";
             var paciente = new PacienteEnvio { RegistroPaciente = "P1", Nome = "SILVA, JOSÉ" };
-            paciente.AmostrasPaciente.Add(amostra);
-            paciente.FormatarLinha();
+            paciente.AmostrasPaciente.Add(a1);
+            paciente.AmostrasPaciente.Add(a2);
 
             bool ok = paciente.GerarArquivoInterfaceado(out string arquivo);
 
             Assert.True(ok, arquivo);
-            Assert.Equal(paciente.Linha + Environment.NewLine + amostra.Linha + Environment.NewLine, arquivo);
-            Assert.DoesNotContain(arquivo.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries),
-                l => l.StartsWith("12"));
+            var linhas = Linhas(arquivo);
+            Assert.Equal(new[] { "11", "10", "12", "12", "13", "10" }, linhas.Select(l => l.Substring(0, 2)));
+            Assert.All(linhas, l => Assert.Equal(250, l.Length));
+            Assert.Equal(paciente.Linha, linhas[0]);
+            Assert.Equal(a1.Linha, linhas[1]);
+            Assert.Equal(a2.Linha, linhas[5]);
+            Assert.Equal("A1".PadRight(12), linhas[2].Substring(2, 12));
+            Assert.Equal("A1".PadRight(12), linhas[3].Substring(2, 12));
+            Assert.Equal("A1".PadRight(12), linhas[4].Substring(2, 12));
+            Assert.Equal("VOLUME".PadRight(8), linhas[3].Substring(32, 8));
+            Assert.Equal("0042".PadRight(18), linhas[4].Substring(32, 18));
+            Assert.Equal(paciente.Linha + Environment.NewLine, arquivo.Substring(0, 250 + Environment.NewLine.Length));
+        }
+
+        [Fact]
+        public void GerarArquivoInterfaceado_amostra_sem_registro_recebe_o_do_paciente()
+        {
+            var amostra = NovaAmostra();
+            amostra.RegistroPaciente = null;
+            var paciente = new PacienteEnvio { RegistroPaciente = "P9", Nome = "SILVA, JOSÉ" };
+            paciente.AmostrasPaciente.Add(amostra);
+
+            Assert.True(paciente.GerarArquivoInterfaceado(out string arquivo), arquivo);
+
+            Assert.Equal("P9".PadRight(12), Linhas(arquivo)[1].Substring(60, 12));
+        }
+
+        [Fact]
+        public void GerarArquivoInterfaceado_mantem_Amostra_informada_nas_linhas_12()
+        {
+            var amostra = NovaAmostra();
+            amostra.AtributosAmostra.Add(new Atributo { Amostra = "OUTRA", Attributo = "JEJUM", Valor = "8H" });
+            var paciente = new PacienteEnvio { RegistroPaciente = "P1" };
+            paciente.AmostrasPaciente.Add(amostra);
+
+            Assert.True(paciente.GerarArquivoInterfaceado(out string arquivo), arquivo);
+
+            Assert.Equal("OUTRA".PadRight(12), Linhas(arquivo)[2].Substring(2, 12));
+        }
+
+        [Fact]
+        public void GerarArquivoInterfaceado_sem_dados_estendidos_omite_a_linha_13()
+        {
+            var amostra = NovaAmostra();
+            amostra.DadosExtendidosAmostra = null;
+            var paciente = new PacienteEnvio { RegistroPaciente = "P1" };
+            paciente.AmostrasPaciente.Add(amostra);
+            paciente.AmostrasPaciente.Add(NovaAmostra());
+
+            Assert.True(paciente.GerarArquivoInterfaceado(out string arquivo), arquivo);
+
+            Assert.Equal(new[] { "11", "10", "10" }, Linhas(arquivo).Select(l => l.Substring(0, 2)));
+        }
+
+        [Fact]
+        public void GerarArquivoInterfaceado_devolve_falha_da_amostra()
+        {
+            var amostra = NovaAmostra();
+            amostra.Exames["EXAME20"] = "TSH";
+            var paciente = new PacienteEnvio { RegistroPaciente = "P1" };
+            paciente.AmostrasPaciente.Add(amostra);
+
+            bool ok = paciente.GerarArquivoInterfaceado(out string mensagem);
+
+            Assert.False(ok);
+            Assert.StartsWith("Amostra A1: ", mensagem);
+            Assert.Contains("EXAME20", mensagem);
         }
 
         [Fact]
