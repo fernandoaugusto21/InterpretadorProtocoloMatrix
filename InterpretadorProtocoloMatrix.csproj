@@ -10,8 +10,8 @@
     <Copyright>2020</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIconUrl>http://matrixsaude.com/wp-content/uploads/2018/09/Photo_Connect_600Ha.png</PackageIconUrl>
-    <PackageProjectUrl>https://github.com/feaugustoabreu/InterpretadorProtocoloMatrix</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/feaugustoabreu/InterpretadorProtocoloMatrix</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</RepositoryUrl>
     <PackageTags>matrixconnect matrixsaude tm laboratorial protocolo matrix</PackageTags>
     <NeutralLanguage>pt-BR</NeutralLanguage>
     <PackageReleaseNotes>Ajustado o encode de leitura dos arquivos recebidos da TM</PackageReleaseNotes>
