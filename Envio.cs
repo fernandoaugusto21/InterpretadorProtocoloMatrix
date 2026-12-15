@@ -11,13 +11,6 @@ namespace InterpretadorProtocoloMatrix.Envio
 {
     public class AmostraEnvio : IMatrix, IMatrixEnvio
     {
-        #region Construtores
-        public AmostraEnvio()
-        {
-            FormatarLinha();
-        }
-        #endregion
-
         #region Propriedades
         /// <summary>
         ///Constante "10". Indica que esta linha contém dados da amostra. (índice = 1)
@@ -42,11 +35,11 @@ namespace InterpretadorProtocoloMatrix.Envio
         public string Reservado15 { get; } = string.Empty.PadLeft(6, ' ');
 
         /// <summary>
-        ///Verificar objeto "Ordem". (índice = 21)
+        ///Verificar objeto "Ordem". Default: <see cref="Ordem.Vazia"/> (inclusão ou atualização). (índice = 21)
         /// </summary>
         [Required()]
         [StringLength(1, MinimumLength = 1)]
-        public Ordem Ordem { get; set; }
+        public Ordem Ordem { get; set; } = Ordem.Vazia;
 
         /// <summary>
         /// Conteúdo numérico inteiro, maior ou igual a 1. Se não informado (em branco), o MatrixConnect assumirá diluição 1:1 para a amostra. (índice = 22)
@@ -183,8 +176,14 @@ namespace InterpretadorProtocoloMatrix.Envio
         [StringLength(2, MinimumLength = 2)]
         public string DigitosVerificacao { get; private set; }
 
+        /// <summary>
+        /// Linhas 12 da amostra. No arquivo, saem logo depois da linha 10.
+        /// </summary>
         public List<Atributo> AtributosAmostra { get; set; } = new List<Atributo>();
 
+        /// <summary>
+        /// Linha 13 da amostra. Só sai no arquivo se Instrumento ou CodigoAmostraNoInstrumento estiver preenchido.
+        /// </summary>
         public DadosExtendidos DadosExtendidosAmostra { get; set; } = new DadosExtendidos();
 
         public string Linha { get; private set; }
@@ -373,16 +372,51 @@ namespace InterpretadorProtocoloMatrix.Envio
                 return rmc;
             }
         }
+        /// <summary>
+        /// Formata e junta as linhas do arquivo: a linha 11 do paciente e, para cada amostra, a linha 10, as linhas 12
+        /// (<see cref="AmostraEnvio.AtributosAmostra"/>) e a linha 13 (<see cref="AmostraEnvio.DadosExtendidosAmostra"/>,
+        /// quando preenchida). Amostra sem RegistroPaciente recebe o do paciente, e linhas 12 e 13 sem Amostra recebem a
+        /// identificação da linha 10. Se alguma linha não puder ser formatada, devolve false e a mensagem em
+        /// <paramref name="strArquivoInterfaceado"/>.
+        /// </summary>
         public bool GerarArquivoInterfaceado(out string strArquivoInterfaceado)
         {
             var sbArquivoInterfaceado = new System.Text.StringBuilder();
 
             try
             {
-                sbArquivoInterfaceado.AppendLine(Linha);
+                if (!Acrescentar(sbArquivoInterfaceado, this, "Paciente", out strArquivoInterfaceado))
+                    return false;
 
-                foreach (var AmostraColeta in AmostrasPaciente)
-                    sbArquivoInterfaceado.AppendLine(AmostraColeta.Linha);
+                foreach (var amostra in AmostrasPaciente.Where(a => a != null))
+                {
+                    if (string.IsNullOrWhiteSpace(amostra.RegistroPaciente))
+                        amostra.RegistroPaciente = RegistroPaciente;
+
+                    string nome = string.Format("Amostra {0}", amostra.Amostra.Trim());
+                    if (!Acrescentar(sbArquivoInterfaceado, amostra, nome, out strArquivoInterfaceado))
+                        return false;
+
+                    foreach (var atributo in amostra.AtributosAmostra.Where(a => a != null))
+                    {
+                        if (string.IsNullOrWhiteSpace(atributo.Amostra))
+                            atributo.Amostra = amostra.Amostra;
+
+                        if (!Acrescentar(sbArquivoInterfaceado, atributo, nome + ", atributo " + atributo.Attributo.Trim(), out strArquivoInterfaceado))
+                            return false;
+                    }
+
+                    var dados = amostra.DadosExtendidosAmostra;
+                    if (dados != null
+                        && (!string.IsNullOrWhiteSpace(dados.Instrumento) || !string.IsNullOrWhiteSpace(dados.CodigoAmostraNoInstrumento)))
+                    {
+                        if (string.IsNullOrWhiteSpace(dados.Amostra))
+                            dados.Amostra = amostra.Amostra;
+
+                        if (!Acrescentar(sbArquivoInterfaceado, dados, nome + ", dados estendidos", out strArquivoInterfaceado))
+                            return false;
+                    }
+                }
 
                 strArquivoInterfaceado = sbArquivoInterfaceado.ToString();
                 return true;
@@ -392,6 +426,21 @@ namespace InterpretadorProtocoloMatrix.Envio
                 strArquivoInterfaceado = ex.Message;
                 return false;
             }
+        }
+
+        private static bool Acrescentar<T>(System.Text.StringBuilder sb, T linha, string nome, out string mensagem)
+            where T : IMatrix, IMatrixEnvio
+        {
+            var retorno = linha.FormatarLinha();
+            if (!retorno.bitSucesso)
+            {
+                mensagem = string.Format("{0}: {1}", nome, retorno.Mensagem);
+                return false;
+            }
+
+            sb.AppendLine(linha.Linha);
+            mensagem = null;
+            return true;
         }
         #endregion
     }
