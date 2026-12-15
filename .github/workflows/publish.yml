@@ -6,10 +6,12 @@ on:
 
 permissions:
   contents: write
+  id-token: write   # token OIDC do GitHub, trocado por uma chave temporária no nuget.org (Trusted Publishing)
 
 jobs:
   publish:
     runs-on: windows-latest
+    environment: nuget
     steps:
       - uses: actions/checkout@v5
 
@@ -37,9 +39,16 @@ jobs:
       - name: Pack
         run: dotnet pack InterpretadorProtocoloMatrix.csproj -c Release --no-build -o pacotes
 
+      # Chave de API de 1 hora e uso único, emitida pela política de Trusted Publishing da conta no nuget.org.
+      - name: Login no NuGet (OIDC)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: feaugustoabreu   # nome do perfil no nuget.org (não o e-mail)
+
       - name: Push
         shell: pwsh
-        run: dotnet nuget push "pacotes/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "pacotes/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Release no GitHub
         shell: pwsh
