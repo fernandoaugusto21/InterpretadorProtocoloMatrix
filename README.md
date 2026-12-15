@@ -160,4 +160,4 @@ Os testes do `net472` rodam no Windows. O CI roda os dois alvos em `windows-late
 
 ## Licença
 
-[MIT](LICENSE).
+[MIT](https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix/blob/master/LICENSE).

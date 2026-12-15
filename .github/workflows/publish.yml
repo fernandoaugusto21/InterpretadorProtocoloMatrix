@@ -1,0 +1,48 @@
+name: Publicar no NuGet
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Conferir tag x versão do csproj
+        shell: pwsh
+        run: |
+          $versao = ([xml](Get-Content InterpretadorProtocoloMatrix.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $tag = '${{ github.ref_name }}'.TrimStart('v')
+          if ($tag -ne $versao) { throw "Tag v$tag não bate com <Version>$versao</Version> do csproj." }
+          "VERSAO=$versao" >> $env:GITHUB_ENV
+
+      - name: Restore
+        run: dotnet restore InterpretadorProtocoloMatrix.sln
+
+      - name: Build
+        run: dotnet build InterpretadorProtocoloMatrix.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test InterpretadorProtocoloMatrix.sln -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack InterpretadorProtocoloMatrix.csproj -c Release --no-build -o pacotes
+
+      - name: Push
+        shell: pwsh
+        run: dotnet nuget push "pacotes/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Release no GitHub
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem pacotes).FullName --title "${{ github.ref_name }}" --notes "Pacote no NuGet: https://www.nuget.org/packages/InterpretadorProtocoloMatrix/$env:VERSAO"
