@@ -1,25 +1,30 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net472;net10.0</TargetFrameworks>
-    <Version>1.0.0.7</Version>
+    <Version>2.0.0</Version>
     <Description>Interpretador .NET para ler e escrever arquivos .RCB e .ENV utilizados no protocolo Matrix pelo MatrixConnect</Description>
     <Authors>Fernando de Abreu</Authors>
     <Company />
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <Copyright>2020</Copyright>
+    <Copyright>2020-2026 Fernando de Abreu</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageIconUrl>http://matrixsaude.com/wp-content/uploads/2018/09/Photo_Connect_600Ha.png</PackageIconUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</PackageProjectUrl>
     <RepositoryUrl>https://github.com/fernandoaugusto21/InterpretadorProtocoloMatrix</RepositoryUrl>
     <PackageTags>matrixconnect matrixsaude tm laboratorial protocolo matrix</PackageTags>
     <NeutralLanguage>pt-BR</NeutralLanguage>
-    <PackageReleaseNotes>Ajustado o encode de leitura dos arquivos recebidos da TM</PackageReleaseNotes>
-    <AssemblyVersion>1.0.0.6</AssemblyVersion>
-    <FileVersion>1.0.0.6</FileVersion>
+    <PackageReleaseNotes>2.0.0: alvos net472 e net10.0; leitura do .ENV sempre em Windows-1252 e gravação do .RCB em ISO-8859-1, explícitas em qualquer runtime; RetornoMatrixConnect.Excecao guarda a exceção original; SalvarArquivoRCB monta o caminho com Path.Combine (diretório vazio passa a gravar no diretório corrente, não na raiz da unidade); ícone e README embutidos no pacote. Defeitos conhecidos: issues #9 a #14.</PackageReleaseNotes>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <Folder Include="Properties\" />
+    <None Include="icon.png" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.ComponentModel.DataAnnotations" />
