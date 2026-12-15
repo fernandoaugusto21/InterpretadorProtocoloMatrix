@@ -31,6 +31,14 @@ namespace InterpretadorProtocoloMatrix.Recebimento
         {
             ImportarLinha(linha);
         }
+
+        /// <summary>
+        /// Paciente sem linha 11 no arquivo: só o registro, vindo da linha 20.
+        /// </summary>
+        private Paciente(string registroPaciente, bool semLinha11)
+        {
+            RegistroPaciente = registroPaciente;
+        }
         #endregion
 
         #region Propriedades
@@ -91,26 +99,55 @@ namespace InterpretadorProtocoloMatrix.Recebimento
         #endregion
 
         #region Métodos
+        /// <summary>
+        /// Lê um arquivo .ENV em ordem: cada linha 20 vai para o paciente com o mesmo registro (posição 55) e cada linha 21
+        /// para a última linha 20 lida. Amostra sem linha 11 do paciente gera um paciente só com o registro. Linhas em
+        /// branco, a régua e linhas 11, 20 ou 21 com menos de 250 caracteres são ignoradas.
+        /// </summary>
         public static List<Paciente> ImportarPacientes(string strDiretorioArquivo)
         {
             List<Paciente> Pacientes = new List<Paciente>();
-            List<string> lMatrixLines = File.ReadAllLines(strDiretorioArquivo, Codificacoes.Windows1252).ToList();
+            AmostraRecebimento ultimaAmostra = null;
 
-            foreach (string PacienteLine in lMatrixLines.Where(w => !w.Contains(Util.MatrixRuler) && Convert.ToInt32(w.OneBasedSubString(1, 2)) == (int)TipoLinha.Paciente))
+            foreach (string linha in File.ReadAllLines(strDiretorioArquivo, Codificacoes.Windows1252))
             {
-                Paciente nPaciente = new Paciente(PacienteLine);
+                if (linha.Length < 250 || linha.Contains(Util.MatrixRuler) || !int.TryParse(linha.Substring(0, 2), out int tipo))
+                    continue;
 
-                foreach (string AmostraLine in lMatrixLines.Where(w => !w.Contains(Util.MatrixRuler) && Convert.ToInt32(w.OneBasedSubString(1, 2)) == (int)TipoLinha.AmostraRecebimento && w.OneBasedSubString(55, 12) == nPaciente.RegistroPaciente))
+                switch ((TipoLinha)tipo)
                 {
-                    AmostraRecebimento nAmostra = new AmostraRecebimento(AmostraLine);
+                    case TipoLinha.Paciente:
+                        Paciente nPaciente = new Paciente(linha);
+                        int iExistente = Pacientes.FindIndex(p => p.RegistroPaciente == nPaciente.RegistroPaciente);
 
-                    foreach (string ResultadoLine in lMatrixLines.Where(w => !w.Contains(Util.MatrixRuler) && Convert.ToInt32(w.OneBasedSubString(1, 2)) == (int)TipoLinha.ResultadoRecebimento))
-                        nAmostra.Resultados.Add(new ResultadoRecebimento(ResultadoLine));
+                        if (iExistente < 0)
+                            Pacientes.Add(nPaciente);
+                        else if (Pacientes[iExistente].Linha == null)
+                        {
+                            //AMOSTRAS LIDAS ANTES DA LINHA 11 DO PACIENTE
+                            nPaciente.Amostras.AddRange(Pacientes[iExistente].Amostras);
+                            Pacientes[iExistente] = nPaciente;
+                        }
+                        break;
 
-                    nPaciente.Amostras.Add(nAmostra);
+                    case TipoLinha.AmostraRecebimento:
+                        ultimaAmostra = new AmostraRecebimento(linha);
+                        string registro = linha.OneBasedSubString(55, 12);
+                        Paciente dono = Pacientes.FirstOrDefault(p => p.RegistroPaciente == registro);
+
+                        if (dono == null)
+                        {
+                            dono = new Paciente(registro, semLinha11: true);
+                            Pacientes.Add(dono);
+                        }
+
+                        dono.Amostras.Add(ultimaAmostra);
+                        break;
+
+                    case TipoLinha.ResultadoRecebimento:
+                        ultimaAmostra?.Resultados.Add(new ResultadoRecebimento(linha));
+                        break;
                 }
-
-                Pacientes.Add(nPaciente);
             }
 
             return Pacientes;
