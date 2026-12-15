@@ -244,6 +244,30 @@ namespace InterpretadorProtocoloMatrix.Tests
             }
         }
 
+        // A leitura é sempre Windows-1252, qualquer que seja a página de código do sistema ou o runtime: inclui os
+        // caracteres de 0x80 a 0x9F, que a ISO-8859-1 não tem (aqui, "€" = 0x80 e "–" = 0x96).
+        [Fact]
+        public void ImportarPacientes_decodifica_bytes_em_Windows_1252()
+        {
+            string linha = LinhaPaciente("P1", "X");
+            byte[] bytes = Encoding.ASCII.GetBytes(linha);
+            byte[] nome = { 0x43, 0x4F, 0x4E, 0x43, 0x45, 0x49, 0xC7, 0xC3, 0x4F, 0x20, 0x96, 0x20, 0x80 };
+            Array.Copy(nome, 0, bytes, 14, nome.Length);
+            string caminho = Path.Combine(Path.GetTempPath(), "ipm-testes-" + Guid.NewGuid().ToString("N") + ".ENV");
+            File.WriteAllBytes(caminho, bytes);
+
+            try
+            {
+                var paciente = Assert.Single(PacienteRecebimento.ImportarPacientes(caminho));
+
+                Assert.Equal("CONCEIÇÃO – €".PadRight(50), paciente.Nome);
+            }
+            finally
+            {
+                File.Delete(caminho);
+            }
+        }
+
         // Comportamento atual: todas as linhas 21 do arquivo vão para todas as amostras do paciente,
         // sem considerar a amostra a que pertencem. Ver #13.
         [Fact]
