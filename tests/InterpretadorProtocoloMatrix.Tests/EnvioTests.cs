@@ -23,7 +23,7 @@ namespace InterpretadorProtocoloMatrix.Tests
                 Origem = "ONCO",
                 DataColeta = "20201105"
             };
-            amostra.Exames["EXAME0"] = "GLI".PadRight(8);
+            amostra.Exames["EXAME0"] = "GLI";
             return amostra;
         }
 
@@ -70,10 +70,8 @@ namespace InterpretadorProtocoloMatrix.Tests
             Assert.False(string.IsNullOrEmpty(retorno.Mensagem));
         }
 
-        // Comportamento atual: o laço de exames vai de 0 a 20 (21 exames de 8), e a linha sai com 258 caracteres,
-        // não 250 como as outras. Ver #10.
         [Fact]
-        public void AmostraEnvio_FormatarLinha_comportamento_atual_com_21_exames()
+        public void AmostraEnvio_FormatarLinha_monta_a_linha_10_com_20_exames()
         {
             var amostra = NovaAmostra();
 
@@ -83,11 +81,67 @@ namespace InterpretadorProtocoloMatrix.Tests
             string esperado =
                 "10" + "A1".PadRight(12) + Brancos(6) + " " + Brancos(7) + "G1".PadRight(12) + " " + "0930" + "R"
                 + "SORO".PadRight(8) + Brancos(6) + "P1".PadRight(12) + "ONCO".PadRight(8) + "20201105"
-                + "GLI".PadRight(8) + Brancos(20 * 8)
+                + "GLI".PadRight(8) + Brancos(19 * 8)
                 + "20";
             Assert.Equal(esperado, amostra.Linha);
-            Assert.Equal(258, amostra.Linha.Length);
-            Assert.Equal(21, amostra.Exames.Count);
+            Assert.Equal(250, amostra.Linha.Length);
+            Assert.Equal(20, amostra.Exames.Count);
+            Assert.Equal(20, AmostraEnvio.QuantidadeExames);
+        }
+
+        [Fact]
+        public void AmostraEnvio_ajusta_exames_ao_tamanho_do_campo()
+        {
+            var amostra = NovaAmostra();
+            amostra.Exames["EXAME1"] = "COLESTEROL";
+            amostra.Exames["EXAME19"] = "TSH";
+
+            var retorno = amostra.FormatarLinha();
+
+            Assert.True(retorno.bitSucesso, retorno.Mensagem);
+            Assert.Equal(250, amostra.Linha.Length);
+            Assert.Equal("GLI     " + "COLESTER", amostra.Linha.Substring(88, 16));
+            Assert.Equal("TSH     ", amostra.Linha.Substring(88 + 19 * 8, 8));
+        }
+
+        [Fact]
+        public void AmostraEnvio_dicionario_com_menos_chaves_completa_com_brancos()
+        {
+            var amostra = NovaAmostra();
+            amostra.Exames = new System.Collections.Generic.Dictionary<string, string> { ["EXAME0"] = "GLI" };
+
+            var retorno = amostra.FormatarLinha();
+
+            Assert.True(retorno.bitSucesso, retorno.Mensagem);
+            Assert.Equal(250, amostra.Linha.Length);
+            Assert.Equal("GLI".PadRight(8) + Brancos(19 * 8), amostra.Linha.Substring(88, 160));
+        }
+
+        [Theory]
+        [InlineData("EXAME20")]
+        [InlineData("GLICOSE")]
+        public void AmostraEnvio_exame_fora_do_layout_falha_ao_formatar(string chave)
+        {
+            var amostra = NovaAmostra();
+            amostra.Exames[chave] = "TSH";
+
+            var retorno = amostra.FormatarLinha();
+
+            Assert.False(retorno.bitSucesso);
+            Assert.Contains(chave, retorno.Mensagem);
+            Assert.Null(amostra.Linha);
+        }
+
+        [Fact]
+        public void AmostraEnvio_chave_extra_em_branco_e_ignorada()
+        {
+            var amostra = NovaAmostra();
+            amostra.Exames["EXAME20"] = "  ";
+
+            var retorno = amostra.FormatarLinha();
+
+            Assert.True(retorno.bitSucesso, retorno.Mensagem);
+            Assert.Equal(250, amostra.Linha.Length);
         }
 
         [Fact]
