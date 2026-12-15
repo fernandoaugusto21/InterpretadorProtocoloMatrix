@@ -72,6 +72,25 @@ namespace InterpretadorProtocoloMatrix.Tests
         }
 
         [Fact]
+        public void SalvarArquivoRCB_aceita_diretorio_terminado_em_separador()
+        {
+            string raiz = Path.Combine(Path.GetTempPath(), "ipm-testes-" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                bool ok = Util.SalvarArquivoRCB(raiz + Path.DirectorySeparatorChar, 7, "AM2", "X", out string mensagem);
+
+                Assert.True(ok, mensagem);
+                string arquivo = Assert.Single(Directory.GetFiles(raiz));
+                Assert.Equal(raiz, Path.GetDirectoryName(arquivo));
+            }
+            finally
+            {
+                if (Directory.Exists(raiz)) Directory.Delete(raiz, true);
+            }
+        }
+
+        [Fact]
         public void SalvarArquivoRCB_devolve_false_e_mensagem_quando_falha()
         {
             bool ok = Util.SalvarArquivoRCB("C:\\caminho\0invalido", 1, "X", "corpo", out string mensagem);

@@ -136,6 +136,7 @@ namespace InterpretadorProtocoloMatrix.Log
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }

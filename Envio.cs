@@ -221,6 +221,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -347,6 +348,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -474,6 +476,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -567,6 +570,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -748,6 +752,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -916,6 +921,7 @@ namespace InterpretadorProtocoloMatrix.Envio
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }

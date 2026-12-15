@@ -182,6 +182,17 @@ namespace InterpretadorProtocoloMatrix.Tests
 
             Assert.False(retorno.bitSucesso);
             Assert.False(string.IsNullOrEmpty(retorno.Mensagem));
+            Assert.IsType<ArgumentOutOfRangeException>(retorno.Excecao);
+            Assert.Equal(retorno.Excecao.Message, retorno.Mensagem);
+        }
+
+        [Fact]
+        public void ImportarLinha_com_sucesso_nao_tem_excecao()
+        {
+            var retorno = new FlagRecebimento().ImportarLinha(Montar((1, "23"), (3, "GLI")));
+
+            Assert.True(retorno.bitSucesso);
+            Assert.Null(retorno.Excecao);
         }
 
         [Fact]

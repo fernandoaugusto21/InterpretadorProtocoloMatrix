@@ -137,6 +137,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -295,6 +296,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -414,6 +416,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -486,6 +489,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -609,6 +613,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -729,6 +734,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -857,6 +863,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -937,6 +944,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
@@ -988,6 +996,7 @@ namespace InterpretadorProtocoloMatrix.Recebimento
             {
                 rmc.bitSucesso = false;
                 rmc.Mensagem = ex.Message;
+                rmc.Excecao = ex;
 
                 return rmc;
             }
